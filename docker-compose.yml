@@ -1,0 +1,29 @@
+services:
+  audio-qa-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: audio_qa_evaluator
+    ports:
+      - "8501:8501"
+    volumes:
+      - .:/app
+      - huggingface_cache:/root/.cache/huggingface
+    environment:
+      - STREAMLIT_SERVER_MAX_UPLOAD_SIZE=50
+      - PYTHONUNBUFFERED=1
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - HF_TOKEN=${HF_TOKEN:-}
+    restart: unless-stopped
+    # Om du har Nvidia GPU aktiverad i Docker Desktop (Nvidia Container Toolkit / WSL2),
+    # kan du avkommentera följande deploy-sektion för hårdvaruacceleration:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [ gpu ]
+
+volumes:
+  huggingface_cache:
